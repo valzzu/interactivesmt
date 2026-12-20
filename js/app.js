@@ -143,8 +143,16 @@
       if (x < -20 || y < -20 || x > W + 20 || y > H + 20) continue;
       const inGroup = p.gk === S.selGroup;
       if (p.placed) {
-        ctx.fillStyle = 'rgba(52, 211, 153, 0.85)';
-        ctx.beginPath(); ctx.arc(x, y, 3.2, 0, 6.2832); ctx.fill();
+        // green disc with a check mark; shrinks a little when zoomed far out so dense boards stay readable
+        const r = Math.min(11, Math.max(5, S.view.scale * 0.9));
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.88)';
+        ctx.strokeStyle = '#ecfdf5'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.stroke();
+        if (r >= 7) {
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.8, r * 0.22); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x - r * 0.45, y + r * 0.02); ctx.lineTo(x - r * 0.1, y + r * 0.38); ctx.lineTo(x + r * 0.5, y - r * 0.34); ctx.stroke();
+          ctx.lineCap = 'butt';
+        }
       } else if (inGroup) {
         ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
         ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2;
