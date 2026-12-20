@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InteractiveSMT</title>
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><img src="assets/icon.svg" alt="" width="24" height="24"><span>InteractiveSMT</span></div>
+  <button class="btn primary" id="btnOpen">Open files&hellip;</button>
+  <input type="file" id="fileInput" multiple hidden>
+  <div class="seg" id="sideSeg" role="group" aria-label="Board side">
+    <button data-side="top" class="on">Top</button><button data-side="bottom">Bottom</button>
+  </div>
+  <button class="btn" id="btnFit" title="Fit board (F)">Fit</button>
+  <label class="chk"><input type="checkbox" id="chkFollow" checked> Follow part</label>
+  <label class="chk" title="Play a sound when a part is placed"><input type="checkbox" id="chkSound" checked> Sound</label>
+  <div class="spacer"></div>
+  <div class="progress" title="Placement progress"><div class="progfill" id="progFill"></div><span id="progText">no parts loaded</span></div>
+  <button class="btn ghost" id="btnReset" title="Mark all parts as not placed">Reset progress</button>
+  <button class="btn ghost" id="btnClear">Clear</button>
+  <button class="btn ghost" id="btnHelp" title="Shortcuts (?)">?</button>
+</header>
+
+<main>
+  <aside id="left">
+    <section>
+      <h2>Layers</h2>
+      <ul id="layerList" class="plain"></ul>
+    </section>
+    <section>
+      <h2>Data files</h2>
+      <p id="dataInfo" class="info"></p>
+    </section>
+    <section>
+      <h2>Alignment</h2>
+      <div class="row">
+        <label>X offset <input type="number" id="offX" step="0.1" value="0"></label>
+        <label>Y offset <input type="number" id="offY" step="0.1" value="0"></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="flipY"> Flip placement Y</label>
+      <div class="row">
+        <button class="btn" id="btnAlign">Auto-align</button>
+        <button class="btn ghost" id="btnOffReset">Reset</button>
+      </div>
+      <p id="alignInfo" class="info"></p>
+    </section>
+  </aside>
+
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <canvas id="ov"></canvas>
+    <div id="empty">
+      <div class="empty-box">
+        <h1>Interactive SMT assembly</h1>
+        <p>Drop your <b>Gerber</b> files (or the fab <b>.zip</b>), an optional <b>drill</b> file and a <b>pick-and-place</b> file (KiCad .pos / CSV, JLCPCB CPL, Altium&hellip;) and a <b>BOM</b> (CSV or xlsx, for supplier part numbers) anywhere in this window.</p>
+        <div class="row center"><button class="btn primary" id="btnOpen2">Open files&hellip;</button></div>
+        <p class="muted">Everything runs locally in your browser. Nothing is uploaded.</p>
+      </div>
+    </div>
+    <div id="coord"></div>
+    <div id="toast"></div>
+    <div id="drop">Drop files to load</div>
+  </div>
+
+  <aside id="right">
+    <section id="card"></section>
+    <section class="grow">
+      <h2>Part groups</h2>
+      <input type="search" id="filter" placeholder="Filter by value, package, ref or supplier part">
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="chkHide"> Hide done</label>
+        <label class="chk">Order
+          <select id="orderSel"><option value="ref">By ref</option><option value="path">Shortest path</option></select>
+        </label>
+      </div>
+      <ul id="groupList" class="plain groups"></ul>
+    </section>
+    <section class="grow">
+      <h2>Parts in group</h2>
+      <ul id="partList" class="plain parts"></ul>
+    </section>
+  </aside>
+</main>
+
+<dialog id="help">
+  <h2>How to use</h2>
+  <ol>
+    <li>Open or drop your Gerbers (zip works), drill file, the pick-and-place file and, optionally, the BOM (.csv or .xlsx). The BOM adds the supplier part number (for example the LCSC code) to each part, and groups parts by it.</li>
+    <li>Check the <b>Alignment</b> panel says parts line up with pads. If not, press <b>Auto-align</b> or adjust offsets / flip Y.</li>
+    <li>Pick a part group (all the 10k resistors, say). The current part is ringed in cyan with crosshair lines. Red = part X axis, green = part Y axis at its listed rotation.</li>
+    <li>Place the part, press <kbd>Space</kbd>, and the next one is highlighted. Progress is remembered in this browser.</li>
+  </ol>
+  <table>
+    <tr><td><kbd>Space</kbd> / <kbd>Enter</kbd></td><td>Mark placed, go to next</td></tr>
+    <tr><td><kbd>&larr;</kbd> <kbd>&rarr;</kbd></td><td>Previous / next part in group</td></tr>
+    <tr><td><kbd>&uarr;</kbd> <kbd>&darr;</kbd></td><td>Previous / next group</td></tr>
+    <tr><td><kbd>U</kbd> / <kbd>Backspace</kbd></td><td>Undo last placed</td></tr>
+    <tr><td><kbd>S</kbd></td><td>Flip board view (top / bottom)</td></tr>
+    <tr><td><kbd>F</kbd> / <kbd>Z</kbd></td><td>Fit board / zoom to part</td></tr>
+    <tr><td>Wheel / drag</td><td>Zoom / pan. Click a marker to select it.</td></tr>
+  </table>
+  <form method="dialog"><button class="btn primary">Close</button></form>
+</dialog>
+
+<script src="js/gerber.js"></script>
+<script src="js/pnp.js"></script>
+<script src="js/bom.js"></script>
+<script src="js/zip.js"></script>
+<script src="js/align.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
